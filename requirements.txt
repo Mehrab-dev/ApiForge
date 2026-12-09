@@ -6,3 +6,6 @@ alembic
 
 # database
 asyncpg
+
+# security
+pwdlib
