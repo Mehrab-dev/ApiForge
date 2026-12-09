@@ -7,6 +7,7 @@ from app.shared.interfaces.unit_of_work import UnitOfWork
 from app.modules.users.domain.entities import User
 from app.modules.users.domain.interface_repository import UserRepository
 from app.shared.utils.utc_time import utc_now
+from app.shared.interfaces.interface_password import PasswordHasher
 from app.modules.users.application.dtos import (
     UserSignupDTO,
     UserUpdateEmailDTO,
@@ -22,9 +23,10 @@ from app.shared.exceptions.exceptions import (
 
 
 class UserService:
-    def __init__(self, repository: UserRepository, uow: UnitOfWork):
+    def __init__(self, repository: UserRepository, uow: UnitOfWork, hasher: PasswordHasher):
         self.uow = uow
         self.repository = repository
+        self.hasher = hasher
 
 
     async def signup(
@@ -41,7 +43,7 @@ class UserService:
 
             entity_payload = User(
                 email=payload.email,
-                password=payload.password
+                password=self.hasher.hash(password=payload.password)
             )
             new_user = await self.repository.create(payload=entity_payload)
             await self.uow.commit()
@@ -148,7 +150,7 @@ class UserService:
                     message="user with this id not found."
                 )
 
-            updated = await self.repository.update_password(user_id=user_id, new_password=payload.password)
+            updated = await self.repository.update_password(user_id=user_id, new_password=self.hasher.hash(password=payload.password))
             if updated is None:
                 raise NotFoundException(
                     message="user with this id not found."

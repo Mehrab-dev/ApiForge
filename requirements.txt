@@ -9,3 +9,9 @@ asyncpg
 
 # security
 pwdlib
+
+# authentication
+pyjwt
+
+# cache
+redis

@@ -1,0 +1,47 @@
+
+from redis.asyncio import Redis
+from uuid import UUID
+
+from app.modules.auth.domain.interface_repository import RefreshTokenRepository
+
+
+
+class RedisRefreshTokenRepository(RefreshTokenRepository):
+    def __init__(self, redis: Redis):
+        self.redis = redis
+
+
+    async def create(self, *, refresh_token: str, user_id: UUID, ttl: int = 3600*24*7) -> None:
+        key = f"refresh:{refresh_token}"
+
+        await self.redis.set(
+            name=key,
+            value=str(user_id),
+            ex=ttl
+        )
+
+
+
+    async def get_user_id(
+        self,
+        *,
+        refresh_token: str
+    ) -> UUID | None:
+        key = f"refresh:{refresh_token}"
+
+        user_id = await self.redis.get(key)
+        if user_id is None:
+            return None
+
+        return UUID(user_id.decode() if isinstance(user_id, bytes) else user_id)
+
+
+
+    async def delete(
+        self,
+        *,
+        refresh_token: str
+    ) -> None:
+        key = f"refresh:{refresh_token}"
+
+        await self.redis.delete(key)
