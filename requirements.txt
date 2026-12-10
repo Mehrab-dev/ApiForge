@@ -8,10 +8,14 @@ alembic
 asyncpg
 
 # security
-pwdlib
+pwdlib[argon2]
 
 # authentication
 pyjwt
 
 # cache
 redis
+
+# test
+pytest
+pytest-asyncio

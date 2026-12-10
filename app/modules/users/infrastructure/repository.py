@@ -1,5 +1,6 @@
 
 from sqlalchemy  import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from uuid import UUID
 
@@ -7,6 +8,7 @@ from app.modules.users.domain.entities import User
 from app.modules.users.domain.interface_repository import UserRepository
 from app.modules.users.infrastructure.mappers import UserMapper
 from app.modules.users.infrastructure.models import UserModel
+from app.shared.exceptions.exceptions import InternalServerException
 
 
 
@@ -19,12 +21,18 @@ class SQLAlchemyUserRepository(UserRepository):
         *,
         payload: User
     ) -> User:
-        model = UserMapper.to_model(entity=payload)
-        self.session.add(model)
+        try:
+            model = UserMapper.to_model(entity=payload)
+            self.session.add(model)
 
-        await self.session.flush()
+            await self.session.flush()
 
-        return UserMapper.to_domain(model=model)
+            return UserMapper.to_domain(model=model)
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            ) from exc
 
 
 
@@ -33,15 +41,21 @@ class SQLAlchemyUserRepository(UserRepository):
         *,
         email: str
     ) -> User | None:
-        statement = select(UserModel).where(
-            UserModel.email == email
-        )
-        result = await self.session.execute(statement=statement)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
+        try:
+            statement = select(UserModel).where(
+                UserModel.email == email
+            )
+            result = await self.session.execute(statement=statement)
+            model = result.scalar_one_or_none()
+            if model is None:
+                return None
 
-        return UserMapper.to_domain(model=model)
+            return UserMapper.to_domain(model=model)
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            ) from exc
 
 
 
@@ -50,15 +64,21 @@ class SQLAlchemyUserRepository(UserRepository):
         *,
         user_id: UUID
     ) -> User | None:
-        statement = select(UserModel).where(
-            UserModel.id == user_id
-        )
-        result = await self.session.execute(statement=statement)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
+        try:
+            statement = select(UserModel).where(
+                UserModel.id == user_id
+            )
+            result = await self.session.execute(statement=statement)
+            model = result.scalar_one_or_none()
+            if model is None:
+                return None
 
-        return UserMapper.to_domain(model=model)
+            return UserMapper.to_domain(model=model)
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            )from exc
 
 
 
@@ -68,18 +88,24 @@ class SQLAlchemyUserRepository(UserRepository):
         user_id: UUID,
         new_email: str
     ) -> User | None:
-        statement = select(UserModel).where(
-            UserModel.id == user_id
-        )
-        result = await self.session.execute(statement=statement)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
+        try:
+            statement = select(UserModel).where(
+                UserModel.id == user_id
+            )
+            result = await self.session.execute(statement=statement)
+            model = result.scalar_one_or_none()
+            if model is None:
+                return None
 
-        model.email = new_email
-        await self.session.flush()
+            model.email = new_email
+            await self.session.flush()
 
-        return UserMapper.to_domain(model=model)
+            return UserMapper.to_domain(model=model)
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            ) from exc
 
 
 
@@ -89,18 +115,24 @@ class SQLAlchemyUserRepository(UserRepository):
         user_id: UUID,
         new_password: str
     ) -> User | None:
-        statement = select(UserModel).where(
-            UserModel.id == user_id
-        )
-        result = await self.session.execute(statement=statement)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
+        try:
+            statement = select(UserModel).where(
+                UserModel.id == user_id
+            )
+            result = await self.session.execute(statement=statement)
+            model = result.scalar_one_or_none()
+            if model is None:
+                return None
 
-        model.password = new_password
-        await self.session.flush()
+            model.password = new_password
+            await self.session.flush()
 
-        return UserMapper.to_domain(model=model)
+            return UserMapper.to_domain(model=model)
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            ) from exc
 
 
 
@@ -109,14 +141,20 @@ class SQLAlchemyUserRepository(UserRepository):
         *,
         user_id: UUID
     ) -> None:
-        statement = select(UserModel).where(
-            UserModel.id == user_id
-        )
-        result = await self.session.execute(statement=statement)
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
+        try:
+            statement = select(UserModel).where(
+                UserModel.id == user_id
+            )
+            result = await self.session.execute(statement=statement)
+            model = result.scalar_one_or_none()
+            if model is None:
+                return None
 
-        await self.session.delete(model)
-        await self.session.flush()
+            await self.session.delete(model)
+            await self.session.flush()
+
+        except SQLAlchemyError as exc:
+            raise InternalServerException(
+                message="An unexpected database error occurred."
+            ) from exc
         

@@ -1,6 +1,4 @@
 
-from sqlalchemy.exc import SQLAlchemyError
-
 from uuid import UUID
 
 from app.shared.interfaces.unit_of_work import UnitOfWork
@@ -17,7 +15,7 @@ from app.modules.users.application.dtos import (
 from app.shared.exceptions.exceptions import (
     ConflictException,
     NotFoundException,
-    InternalServerException
+    UnauthorizedException
 )
 
 
@@ -56,11 +54,9 @@ class UserService:
                 updated_at=new_user.updated_at
             )
 
-        except SQLAlchemyError as exc:
+        except Exception as exc:
             await self.uow.rollback()
-            raise InternalServerException(
-                message="An unexpected database error occurred."
-            ) from exc
+            raise
 
 
 
@@ -84,11 +80,10 @@ class UserService:
                 updated_at=user.updated_at
             )
 
-        except SQLAlchemyError as exc:
+        except Exception:
             await self.uow.rollback()
-            raise InternalServerException(
-                message="An unexpected database error occurred."
-            ) from exc
+            raise
+
 
 
 
@@ -129,11 +124,9 @@ class UserService:
                 updated_at=updated.updated_at
             )
 
-        except SQLAlchemyError as exc:
+        except Exception:
             await self.uow.rollback()
-            raise InternalServerException(
-                message="An unexpected database error occurred."
-            ) from exc
+            raise
 
 
 
@@ -167,11 +160,9 @@ class UserService:
                 updated_at=updated.updated_at
             )
 
-        except SQLAlchemyError as exc:
+        except Exception:
             await self.uow.rollback()
-            raise InternalServerException(
-                message="An unexpected database error occurred."
-            ) from exc
+            raise
 
 
 
@@ -190,8 +181,6 @@ class UserService:
             await self.repository.delete(user_id=user_id)
             await self.uow.commit()
 
-        except SQLAlchemyError as exc:
+        except Exception:
             await self.uow.rollback()
-            raise InternalServerException(
-                message="An unexpected database error occurred."
-            ) from exc
+            raise
