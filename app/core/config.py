@@ -6,6 +6,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     SQLALCHEMY_DATABASE_URL: str
+    JWT_SECRET_KEY: str
+    ALGORITHM: str
+    REDIS_URL: str
 
 
 settings = Settings() # type: ignore

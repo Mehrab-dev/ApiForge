@@ -6,3 +6,12 @@ alembic
 
 # database
 asyncpg
+
+# security
+pwdlib
+
+# authentication
+pyjwt
+
+# cache
+redis
